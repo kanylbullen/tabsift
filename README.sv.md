@@ -124,14 +124,15 @@ på en server: **använd en separat, återkallningsbar nyckel.**
 ```
 alla flikar
   ├── fästa/tomma       → hoppas över (fästa flikar kan inte ligga i grupper)
-  ├── redan grupperade  → lämnas i fred (kan slås av)
+  ├── redan grupperade  → grupperas om också (kan lämnas i fred i inställningarna)
   ├── domänregel träff  → grupp direkt, gratis och deterministiskt
   └── resten            → AI, max 80 flikar per anrop
 ```
 
 Grupper med färre än tre flikar kastas — små grupper är brus, och deras flikar
-lämnas ogrupperade (gränsen är en inställning). Flikar som hamnar i en redan
-befintlig grupp räknas ihop med dess medlemmar. Reglerna bor i
+lämnas ogrupperade (gränsen är en inställning). Group gör om alla grupper: redan grupperade flikar placeras på nytt, och en
+flik som inte hamnar i någon grupp lämnar sin gamla. Flikar som hamnar i en
+redan befintlig grupp räknas ihop med dess medlemmar. Reglerna bor i
 `src/lib/rules.js` och är en vanlig array; lägg till dina egna domäner där.
 Gruppnamnen kommer från språkkatalogen och följer webbläsarens språk. Byter du
 språk får grupperna nya namn: en grupp som skapats på svenska ("Kod")

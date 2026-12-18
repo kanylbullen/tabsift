@@ -53,7 +53,7 @@ function fillForm() {
   for (const rule of settings.autoClose.rules) addRuleRow(rule);
 
   $('g-rules').checked = settings.grouping.useRules;
-  $('g-ungrouped').checked = settings.grouping.onlyUngrouped;
+  $('g-keep').checked = settings.grouping.keepGroups;
   $('g-collapse').checked = settings.grouping.collapseNew;
   $('g-windows').checked = settings.grouping.allWindows;
   $('g-max').value = settings.grouping.maxAiTabs;
@@ -99,7 +99,7 @@ function readForm() {
     },
     grouping: {
       useRules: $('g-rules').checked,
-      onlyUngrouped: $('g-ungrouped').checked,
+      keepGroups: $('g-keep').checked,
       collapseNew: $('g-collapse').checked,
       allWindows: $('g-windows').checked,
       maxAiTabs: Math.max(10, Math.min(300, Number($('g-max').value) || 80)),

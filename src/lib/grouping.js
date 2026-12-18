@@ -29,6 +29,7 @@ function isGroupable(tab) {
  * @returns {Promise<{
  *   groups: {title: string, source: 'rule'|'ai', tabs: chrome.tabs.Tab[]}[],
  *   ungrouped: chrome.tabs.Tab[],
+ *   release: chrome.tabs.Tab[],   tabs to take out of their group (regrouping only)
  *   aiError: string | null,
  *   aiUsed: boolean,
  * }>}
@@ -37,7 +38,7 @@ export async function planGrouping(settings) {
   const all = await queryTabs({ allWindows: settings.grouping.allWindows });
 
   let candidates = all.filter(isGroupable);
-  if (settings.grouping.onlyUngrouped) {
+  if (settings.grouping.keepGroups) {
     candidates = candidates.filter((t) => t.groupId === undefined || t.groupId === -1);
   }
 
@@ -104,10 +105,10 @@ export async function planGrouping(settings) {
   // group which already exists count together with its current members.
   const groups = [];
   const existing = await existingGroups({ allWindows: settings.grouping.allWindows });
-  const members = (title) =>
-    existing
+  // When regrouping, the members of existing groups are candidates themselves.
+  const members = (title) => settings.grouping.keepGroups ? existing
       .filter((g) => g.title === title)
-      .reduce((n, g) => n + all.filter((tab) => tab.groupId === g.id).length, 0);
+      .reduce((n, g) => n + all.filter((tab) => tab.groupId === g.id).length, 0) : 0;
   for (const [title, tabs] of byTitle) {
     if (tabs.length + members(title) < minGroupSize(settings.grouping)) {
       ungrouped.push(...tabs);
@@ -118,5 +119,10 @@ export async function planGrouping(settings) {
 
   groups.sort((a, b) => b.tabs.length - a.tabs.length || a.title.localeCompare(b.title, 'sv'));
 
-  return { groups, ungrouped, aiError, aiUsed };
+  // A tab left without a group of its own should not stay in an old one.
+  const release = settings.grouping.keepGroups
+    ? []
+    : ungrouped.filter((tab) => tab.groupId !== undefined && tab.groupId !== -1);
+
+  return { groups, ungrouped, release, aiError, aiUsed };
 }

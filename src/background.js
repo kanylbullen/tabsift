@@ -33,6 +33,7 @@ async function runGrouping() {
   const assignments = new Map(plan.groups.map((g) => [g.title, g.tabs]));
   const { grouped } = await applyGrouping(assignments, {
     collapseNew: settings.grouping.collapseNew,
+    release: plan.release,
   });
 
   if (plan.aiError) console.warn('[tabsift]', plan.aiError);

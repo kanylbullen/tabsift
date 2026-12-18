@@ -199,6 +199,22 @@
       }
     }
   },
+  "group_release_one": {
+    "message": "$P1$ tab leaves its group",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "group_release_other": {
+    "message": "$P1$ tabs leave their groups",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "closed_none": {
     "message": "No tabs were closed."
   },
@@ -549,8 +565,8 @@
   "opt_g_rules": {
     "message": "Use the built-in domain rules first"
   },
-  "opt_g_ungrouped": {
-    "message": "Only touch tabs that are not already in a group"
+  "opt_g_keep": {
+    "message": "Leave tabs that are already in a group alone (otherwise Group redoes all groups)"
   },
   "opt_g_collapse": {
     "message": "Collapse new groups"

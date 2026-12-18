@@ -199,6 +199,22 @@
       }
     }
   },
+  "group_release_one": {
+    "message": "$P1$ flik lämnar sin grupp",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "group_release_other": {
+    "message": "$P1$ flikar lämnar sina grupper",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "closed_none": {
     "message": "Inga flikar stängdes."
   },
@@ -549,8 +565,8 @@
   "opt_g_rules": {
     "message": "Använd de inbyggda domänreglerna först"
   },
-  "opt_g_ungrouped": {
-    "message": "Rör bara flikar som inte redan ligger i en grupp"
+  "opt_g_keep": {
+    "message": "Lämna flikar som redan ligger i en grupp i fred (annars gör Group om alla grupper)"
   },
   "opt_g_collapse": {
     "message": "Fäll ihop nya grupper"
