@@ -541,6 +541,15 @@
   "opt_d_newtab": {
     "message": "Räkna tomma nya flikar som dubbletter"
   },
+  "opt_d_sites": {
+    "message": "En flik per webbplats"
+  },
+  "opt_d_sites_ph": {
+    "message": "facebook.com\nlinkedin.com\n*.atlassian.net"
+  },
+  "opt_d_sites_hint": {
+    "message": "En webbplats eller ett mönster per rad. Dubbletter behåller bara en flik på var och en av dem, oavsett adress. Samma mönster som automatisk rensning."
+  },
   "opt_all_windows": {
     "message": "Sök i alla fönster, inte bara det aktiva"
   },

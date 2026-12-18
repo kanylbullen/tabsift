@@ -541,6 +541,15 @@
   "opt_d_newtab": {
     "message": "Count empty new tabs as duplicates"
   },
+  "opt_d_sites": {
+    "message": "One tab per site"
+  },
+  "opt_d_sites_ph": {
+    "message": "facebook.com\nlinkedin.com\n*.atlassian.net"
+  },
+  "opt_d_sites_hint": {
+    "message": "One site or pattern per line. Duplicates keeps a single tab on each of these, whatever the address. Same patterns as automatic cleanup."
+  },
   "opt_all_windows": {
     "message": "Search all windows, not just the current one"
   },

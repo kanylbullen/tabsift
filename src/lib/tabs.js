@@ -3,6 +3,7 @@
 
 import { normalizeUrl, isNewTabPage, displayHost } from './urlkey.js';
 import { t, tn } from './i18n.js';
+import { parsePattern, matchesPattern } from './autoclose.js';
 
 export function tabUrl(tab) {
   return tab.url || tab.pendingUrl || '';
@@ -34,18 +35,28 @@ function keeperScore(tab) {
 
 /**
  * Works out what a duplicate cleanup would do — without doing it.
- * @returns {{keep: chrome.tabs.Tab, close: chrome.tabs.Tab[], key: string}[]}
+ * @returns {{keep: chrome.tabs.Tab, close: chrome.tabs.Tab[], key: string, site?: string}[]}
  */
 export function planDedupe(tabs, opts = {}) {
   const buckets = new Map();
+  const sites = (Array.isArray(opts.onePerSite) ? opts.onePerSite : [])
+    .map(parsePattern)
+    .filter(Boolean);
+  const siteKeys = new Set();
 
   for (const tab of tabs) {
     const url = tabUrl(tab);
     if (!url) continue;
     if (!opts.includeNewTabPages && isNewTabPage(url)) continue;
 
-    const key = normalizeUrl(url, opts);
+    // A site that may only have one tab: every address on it counts as the same.
+    let site = null;
+    for (const rule of sites) {
+      if (matchesPattern(rule, url) && (!site || rule.source.length > site.source.length)) site = rule;
+    }
+    const key = site ? `site:${site.source}` : normalizeUrl(url, opts);
     if (!key) continue;
+    if (site) siteKeys.add(key);
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(tab);
   }
@@ -60,7 +71,7 @@ export function planDedupe(tabs, opts = {}) {
     const close = sorted.slice(1).filter((tab) => !tab.pinned);
     if (close.length === 0) continue;
 
-    plan.push({ key, keep, close });
+    plan.push({ key, keep, close, ...(siteKeys.has(key) && { site: key.slice(5) }) });
   }
 
   // Biggest cleanup first in the UI.

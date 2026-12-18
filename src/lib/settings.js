@@ -28,6 +28,9 @@ export const DEFAULTS = {
     ignoreTrailingSlash: true,
     includeNewTabPages: false,
     allWindows: false,
+    // Sites that may only have one tab open, whatever the address: ['facebook.com'].
+    // Same patterns as automatic cleanup.
+    onePerSite: [],
   },
 
   stale: {
