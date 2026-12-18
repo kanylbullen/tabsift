@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { normalizeUrl, isNewTabPage } from '../src/lib/urlkey.js';
 import { matchBest } from '../src/lib/fuzzy.js';
 import { categorize, RULES } from '../src/lib/rules.js';
-import { PROVIDERS } from '../src/lib/ai/index.js';
+import { PROVIDERS, buildPrompt, PROMPT_MAX } from '../src/lib/ai/index.js';
 import { MODELS } from '../src/lib/ai/anthropic.js';
 import { DEFAULTS, LEGACY_MODELS } from '../src/lib/settings.js';
 import { planDedupe, planStale, closableMatches, closeWithUndo, formatAge, colorFor } from '../src/lib/tabs.js';
@@ -276,6 +276,15 @@ const gLone = await gPlan([gTab(1, 'github.com', { groupId: 7 })], 3);
 eq('a lone grouped tab is released from its old group', [gLone.groups.length, gLone.release.map((x) => x.id)], [0, [1]]);
 eq('minimum size defaults to 3 and ignores junk', [minGroupSize({}), minGroupSize({ minSize: 'x' }), minGroupSize({ minSize: 0 }), minGroupSize({ minSize: 5 })], [3, 3, 3, 5]);
 eq('default minimum size is 3', DEFAULTS.grouping.minSize, 3);
+
+// --- the user's own AI prompt
+const bpTabs = [{ title: 'a', host: 'x.se' }];
+eq('no custom prompt adds nothing', buildPrompt(bpTabs, [], [], 'en').system.includes("user's own"), false);
+eq('custom prompt reaches the system prompt',
+  buildPrompt(bpTabs, [], [], 'en', { instructions: ' Keep Jira apart ' }).system.endsWith('how to group (follow them where they fit the task above): Keep Jira apart'), true);
+eq('custom prompt is capped', buildPrompt(bpTabs, [], [], 'en', { instructions: 'x'.repeat(5000) }).system.length < 5000 + 800 && !buildPrompt(bpTabs, [], [], 'en', { instructions: 'x'.repeat(5000) }).system.includes('x'.repeat(PROMPT_MAX + 1)), true);
+eq('group size is told to the AI', [buildPrompt(bpTabs, [], [], 'en', { minSize: 3 }).system.includes('at least 3'), buildPrompt(bpTabs, [], [], 'en', { minSize: 1 }).system.includes('at least')], [true, false]);
+eq('custom prompt is empty by default', DEFAULTS.grouping.prompt, '');
 
 // --- colors
 eq('color is deterministic', colorFor('Code'), colorFor('Code'));

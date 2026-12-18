@@ -56,6 +56,8 @@ export const DEFAULTS = {
     maxAiTabs: 80,
     // Don't make groups smaller than this; their tabs stay ungrouped.
     minSize: 3,
+    // The user's own instructions for the AI, added to the built-in prompt.
+    prompt: '',
   },
 };
 

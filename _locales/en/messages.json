@@ -577,6 +577,15 @@
   "opt_g_max": {
     "message": "Max tabs per AI request"
   },
+  "opt_g_prompt": {
+    "message": "Your own instructions for the AI"
+  },
+  "opt_g_prompt_ph": {
+    "message": "e.g. Keep work and private apart. Put all Jira and Confluence tabs in a group called \"Work\". Never make a group for shopping."
+  },
+  "opt_g_prompt_hint": {
+    "message": "Added to the built-in prompt. Only affects the tabs the domain rules did not handle."
+  },
   "opt_g_min": {
     "message": "Smallest group (fewer tabs stay ungrouped)"
   },

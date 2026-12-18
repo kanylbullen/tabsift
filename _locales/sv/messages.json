@@ -577,6 +577,15 @@
   "opt_g_max": {
     "message": "Max antal flikar per AI-anrop"
   },
+  "opt_g_prompt": {
+    "message": "Egna instruktioner till AI:n"
+  },
+  "opt_g_prompt_ph": {
+    "message": "t.ex. Håll jobb och privat isär. Lägg alla Jira- och Confluence-flikar i en grupp som heter \"Jobb\". Gör aldrig en grupp för shopping."
+  },
+  "opt_g_prompt_hint": {
+    "message": "Läggs till i den inbyggda prompten. Påverkar bara de flikar som domänreglerna inte tog hand om."
+  },
   "opt_g_min": {
     "message": "Minsta grupp (färre flikar lämnas ogrupperade)"
   },

@@ -134,6 +134,10 @@ all tabs
   └── the rest          → AI, at most 80 tabs per request
 ```
 
+You can add your own instructions for the AI under Settings → Grouping, for
+example which groups to use or what to keep apart. They are added to the
+built-in prompt and only affect the tabs the rules did not handle.
+
 Groups with fewer than three tabs are dropped — small groups are noise, and
 their tabs stay ungrouped (the limit is a setting). Group redoes every group: tabs that are already grouped are placed again, and
 a tab that ends up in no group leaves its old one. Tabs joining a group that

@@ -129,6 +129,11 @@ alla flikar
   └── resten            → AI, max 80 flikar per anrop
 ```
 
+Under Inställningar → Gruppering kan du lägga in egna instruktioner till AI:n,
+till exempel vilka grupper som ska finnas eller vad som ska hållas isär. De
+läggs till i den inbyggda prompten och påverkar bara de flikar som reglerna
+inte tog hand om.
+
 Grupper med färre än tre flikar kastas — små grupper är brus, och deras flikar
 lämnas ogrupperade (gränsen är en inställning). Group gör om alla grupper: redan grupperade flikar placeras på nytt, och en
 flik som inte hamnar i någon grupp lämnar sin gamla. Flikar som hamnar i en
