@@ -274,7 +274,7 @@ function renderPlanView() {
       section.className = 'section';
 
       const h = document.createElement('h2');
-      h.textContent = entry.keep.title || displayHost(tabUrl(entry.keep));
+      h.textContent = entry.site ?? (entry.keep.title || displayHost(tabUrl(entry.keep)));
       const src = document.createElement('span');
       src.className = 'src';
       src.textContent = t('copies', entry.close.length + 1);

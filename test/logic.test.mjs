@@ -236,6 +236,18 @@ eq('reopening drops the entry from the log', acLog.autoClosed.map((e) => e.url),
 globalThis.chrome = { i18n: fakeI18n('en') };
 eq('auto-close is off by default', [DEFAULTS.autoClose.enabled, DEFAULTS.autoClose.includeGrouped, DEFAULTS.autoClose.rules], [false, false, []]);
 
+// --- one tab per site
+const sTab = (id, url, extra = {}) => ({ id, windowId: 1, url, title: url, groupId: -1, lastAccessed: id, ...extra });
+const sFb = [sTab(1, 'https://www.facebook.com/'), sTab(2, 'https://www.facebook.com/ilan.rosen'), sTab(3, 'https://m.facebook.com/groups/x')];
+eq('different facebook addresses are not duplicates by default', planDedupe(sFb, {}).length, 0);
+const sPlan = planDedupe(sFb, { onePerSite: ['facebook.com'] });
+eq('one tab per site closes all but one, subdomains included', [sPlan.length, sPlan[0]?.close.length, sPlan[0]?.site], [1, 2, 'facebook.com']);
+eq('the most recently used tab is kept', sPlan[0]?.keep.id, 3);
+eq('other sites are untouched by the list', planDedupe([sTab(1, 'https://a.se/1'), sTab(2, 'https://a.se/2')], { onePerSite: ['facebook.com'] }).length, 0);
+eq('pinned tabs stay even on a one-tab site', planDedupe([sTab(1, 'https://facebook.com/', { pinned: true }), sTab(2, 'https://facebook.com/x', { pinned: true })], { onePerSite: ['facebook.com'] }).length, 0);
+eq('junk in the list is ignored', planDedupe(sFb, { onePerSite: ['', '*', null] }).length, 0);
+eq('one-per-site is empty by default', DEFAULTS.dedupe.onePerSite, []);
+
 // --- minimum group size
 const gTab = (id, host, extra = {}) => ({ id, windowId: 1, url: `https://${host}/`, title: host, groupId: -1, ...extra });
 const gPlan = async (tabs, minSize, groups = [], keepGroups = false) => {
