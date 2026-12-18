@@ -156,6 +156,11 @@ removed, `http`/`https` treated as equal, tracking parameters (`utm_*`,
 ignored. Tracking parameters, `#fragment` and trailing slash each have a
 setting; the rest is always on.
 
+For sites you never want more than one tab on (say `facebook.com`), list them
+under Settings → Duplicates → One tab per site. Every address on such a site
+counts as the same page, so only one tab is kept. The patterns work like those
+in automatic cleanup (`*` is a wildcard, subdomains are included).
+
 Which tab is kept is decided in order by: pinned → active → playing audio →
 already grouped → most recently used. **Pinned tabs are never closed.** The
 latest cleanup is saved and can be undone from the palette for ten minutes.

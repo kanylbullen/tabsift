@@ -42,6 +42,7 @@ function fillForm() {
   $('d-slash').checked = settings.dedupe.ignoreTrailingSlash;
   $('d-newtab').checked = settings.dedupe.includeNewTabPages;
   $('d-windows').checked = settings.dedupe.allWindows;
+  $('d-sites').value = settings.dedupe.onePerSite.join('\n');
 
   $('s-days').value = settings.stale.days;
   $('s-grouped').checked = settings.stale.includeGrouped;
@@ -86,6 +87,7 @@ function readForm() {
       ignoreTrailingSlash: $('d-slash').checked,
       includeNewTabPages: $('d-newtab').checked,
       allWindows: $('d-windows').checked,
+      onePerSite: $('d-sites').value.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).slice(0, 100),
     },
     stale: {
       // Fractions are allowed (0.01 days is about 15 minutes), mostly for trying it out.

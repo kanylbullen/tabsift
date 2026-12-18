@@ -150,6 +150,11 @@ Två flikar är dubbletter om deras *normaliserade* URL är identisk: `www.` bor
 borttagna, query sorterad, `#fragment` och avslutande snedstreck ignorerade. Spårningsparametrar,
 `#fragment` och avslutande snedstreck har var sin inställning, resten är alltid på.
 
+För webbplatser där du aldrig vill ha mer än en flik (till exempel `facebook.com`)
+listar du dem under Inställningar → Dubbletter → En flik per webbplats. Alla
+adresser på en sådan webbplats räknas som samma sida, så bara en flik behålls.
+Mönstren fungerar som i automatisk rensning (`*` är jokertecken, underdomäner ingår).
+
 Vilken flik som behålls avgörs i tur och ordning av: fäst → aktiv → spelar ljud →
 redan grupperad → senast använd. **Fästa flikar stängs aldrig.** Senaste
 städningen sparas och kan ångras från paletten i tio minuter.
