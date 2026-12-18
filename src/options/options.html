@@ -84,6 +84,27 @@
     </section>
 
     <section>
+      <h2 data-i18n="opt_group_h"></h2>
+      <label class="check"><input type="checkbox" id="g-rules" /> <span data-i18n="opt_g_rules"></span></label>
+      <label class="check"><input type="checkbox" id="g-keep" /> <span data-i18n="opt_g_keep"></span></label>
+      <label class="check"><input type="checkbox" id="g-collapse" /> <span data-i18n="opt_g_collapse"></span></label>
+      <label class="check"><input type="checkbox" id="g-windows" /> <span data-i18n="opt_g_windows"></span></label>
+      <label class="field">
+        <span data-i18n="opt_g_max"></span>
+        <input id="g-max" type="number" min="10" max="300" step="10" />
+      </label>
+      <label class="field stack">
+        <span data-i18n="opt_g_prompt"></span>
+        <textarea id="g-prompt" rows="4" maxlength="1000" spellcheck="false" data-i18n-placeholder="opt_g_prompt_ph"></textarea>
+        <small data-i18n="opt_g_prompt_hint"></small>
+      </label>
+      <label class="field">
+        <span data-i18n="opt_g_min"></span>
+        <input id="g-min" type="number" min="1" max="20" step="1" />
+      </label>
+    </section>
+
+    <section>
       <h2 data-i18n="opt_dedupe_h"></h2>
       <label class="check"><input type="checkbox" id="d-hash" /> <span data-i18n="opt_d_hash"></span></label>
       <label class="check"><input type="checkbox" id="d-tracking" /> <span data-i18n="opt_d_tracking"></span></label>
@@ -120,18 +141,6 @@
       <div class="row">
         <button id="ac-clear" type="button" data-i18n="opt_ac_clear" hidden></button>
       </div>
-    </section>
-
-    <section>
-      <h2 data-i18n="opt_group_h"></h2>
-      <label class="check"><input type="checkbox" id="g-rules" /> <span data-i18n="opt_g_rules"></span></label>
-      <label class="check"><input type="checkbox" id="g-ungrouped" /> <span data-i18n="opt_g_ungrouped"></span></label>
-      <label class="check"><input type="checkbox" id="g-collapse" /> <span data-i18n="opt_g_collapse"></span></label>
-      <label class="check"><input type="checkbox" id="g-windows" /> <span data-i18n="opt_g_windows"></span></label>
-      <label class="field">
-        <span data-i18n="opt_g_max"></span>
-        <input id="g-max" type="number" min="10" max="300" step="10" />
-      </label>
     </section>
 
     <section>

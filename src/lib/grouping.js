@@ -10,6 +10,12 @@ import { categorize, ruleCategories } from './rules.js';
 import { classify } from './ai/index.js';
 import { t, uiLanguage } from './i18n.js';
 
+/** The smallest group worth making: 3 unless the user changed it. */
+export function minGroupSize(grouping) {
+  const n = Math.floor(Number(grouping?.minSize));
+  return Number.isFinite(n) && n >= 1 ? n : 3;
+}
+
 /** Tabs that are never grouped: pinned (can't be in groups) and empty ones. */
 function isGroupable(tab) {
   if (tab.pinned) return false;
@@ -23,6 +29,7 @@ function isGroupable(tab) {
  * @returns {Promise<{
  *   groups: {title: string, source: 'rule'|'ai', tabs: chrome.tabs.Tab[]}[],
  *   ungrouped: chrome.tabs.Tab[],
+ *   release: chrome.tabs.Tab[],   tabs to take out of their group (regrouping only)
  *   aiError: string | null,
  *   aiUsed: boolean,
  * }>}
@@ -31,7 +38,7 @@ export async function planGrouping(settings) {
   const all = await queryTabs({ allWindows: settings.grouping.allWindows });
 
   let candidates = all.filter(isGroupable);
-  if (settings.grouping.onlyUngrouped) {
+  if (settings.grouping.keepGroups) {
     candidates = candidates.filter((t) => t.groupId === undefined || t.groupId === -1);
   }
 
@@ -94,10 +101,16 @@ export async function planGrouping(settings) {
   const assigned = new Set([...byTitle.values()].flat().map((t) => t.id));
   const ungrouped = candidates.filter((t) => !assigned.has(t.id));
 
-  // Single-tab AI groups are usually noise — release them back to ungrouped.
+  // Small groups are noise — release them back to ungrouped. Tabs that join a
+  // group which already exists count together with its current members.
   const groups = [];
+  const existing = await existingGroups({ allWindows: settings.grouping.allWindows });
+  // When regrouping, the members of existing groups are candidates themselves.
+  const members = (title) => settings.grouping.keepGroups ? existing
+      .filter((g) => g.title === title)
+      .reduce((n, g) => n + all.filter((tab) => tab.groupId === g.id).length, 0) : 0;
   for (const [title, tabs] of byTitle) {
-    if (tabs.length < 2 && sources.get(title) === 'ai') {
+    if (tabs.length + members(title) < minGroupSize(settings.grouping)) {
       ungrouped.push(...tabs);
       continue;
     }
@@ -106,5 +119,10 @@ export async function planGrouping(settings) {
 
   groups.sort((a, b) => b.tabs.length - a.tabs.length || a.title.localeCompare(b.title, 'sv'));
 
-  return { groups, ungrouped, aiError, aiUsed };
+  // A tab left without a group of its own should not stay in an old one.
+  const release = settings.grouping.keepGroups
+    ? []
+    : ungrouped.filter((tab) => tab.groupId !== undefined && tab.groupId !== -1);
+
+  return { groups, ungrouped, release, aiError, aiUsed };
 }

@@ -129,12 +129,19 @@ on a server: **use a separate, revocable key.**
 ```
 all tabs
   ├── pinned/empty      → skipped (pinned tabs can't be in groups)
-  ├── already grouped   → left alone (can be turned off)
+  ├── already grouped   → regrouped too (can be left alone in Settings)
   ├── domain rule hit   → grouped directly, free and deterministic
   └── the rest          → AI, at most 80 tabs per request
 ```
 
-AI groups with only one tab are dropped — they're almost always noise. The rules
+You can add your own instructions for the AI under Settings → Grouping, for
+example which groups to use or what to keep apart. They are added to the
+built-in prompt and only affect the tabs the rules did not handle.
+
+Groups with fewer than three tabs are dropped — small groups are noise, and
+their tabs stay ungrouped (the limit is a setting). Group redoes every group: tabs that are already grouped are placed again, and
+a tab that ends up in no group leaves its old one. Tabs joining a group that
+already exists count together with its members. The rules
 live in `src/lib/rules.js` as a plain array; add your own domains there. Group
 names come from the translation catalog, so they follow the browser language.
 Switching the browser language therefore gives new names: groups made in

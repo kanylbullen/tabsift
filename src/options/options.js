@@ -1,5 +1,5 @@
 import { getSettings, saveSettings } from '../lib/settings.js';
-import { getProvider, ensurePermissions, classify } from '../lib/ai/index.js';
+import { getProvider, ensurePermissions, classify, PROMPT_MAX } from '../lib/ai/index.js';
 import { MODELS as ANTHROPIC_MODELS } from '../lib/ai/anthropic.js';
 import { listModels as listOllamaModels } from '../lib/ai/ollama.js';
 import { availability as edgeAvailability } from '../lib/ai/edge.js';
@@ -53,10 +53,12 @@ function fillForm() {
   for (const rule of settings.autoClose.rules) addRuleRow(rule);
 
   $('g-rules').checked = settings.grouping.useRules;
-  $('g-ungrouped').checked = settings.grouping.onlyUngrouped;
+  $('g-keep').checked = settings.grouping.keepGroups;
   $('g-collapse').checked = settings.grouping.collapseNew;
   $('g-windows').checked = settings.grouping.allWindows;
   $('g-max').value = settings.grouping.maxAiTabs;
+  $('g-min').value = settings.grouping.minSize;
+  $('g-prompt').value = settings.grouping.prompt;
 
   $('ollama-origin-hint').textContent =
     `OLLAMA_ORIGINS='chrome-extension://${chrome.runtime.id}' ollama serve`;
@@ -98,10 +100,12 @@ function readForm() {
     },
     grouping: {
       useRules: $('g-rules').checked,
-      onlyUngrouped: $('g-ungrouped').checked,
+      keepGroups: $('g-keep').checked,
       collapseNew: $('g-collapse').checked,
       allWindows: $('g-windows').checked,
       maxAiTabs: Math.max(10, Math.min(300, Number($('g-max').value) || 80)),
+      prompt: $('g-prompt').value.trim().slice(0, PROMPT_MAX),
+      minSize: Math.max(1, Math.min(20, Math.floor(Number($('g-min').value)) || 3)),
     },
   };
 }
@@ -336,7 +340,7 @@ $('provider').addEventListener('change', async () => {
   syncPanels();
 });
 
-for (const el of document.querySelectorAll('input, select')) {
+for (const el of document.querySelectorAll('input, select, textarea')) {
   if (el.id === 'provider') continue;
   el.addEventListener('change', persist);
 }

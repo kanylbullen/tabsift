@@ -49,10 +49,15 @@ export const DEFAULTS = {
     allWindows: false,
     useRules: true,
     collapseNew: false,
-    // Leave tabs that are already in a group alone.
-    onlyUngrouped: true,
+    // Off: Group redoes every group, tabs that are already grouped included.
+    // On: tabs that are already in a group are left alone.
+    keepGroups: false,
     // Never send more than this many tabs to an AI in one go.
     maxAiTabs: 80,
+    // Don't make groups smaller than this; their tabs stay ungrouped.
+    minSize: 3,
+    // The user's own instructions for the AI, added to the built-in prompt.
+    prompt: '',
   },
 };
 

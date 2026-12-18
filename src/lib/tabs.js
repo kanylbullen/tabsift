@@ -220,6 +220,8 @@ export async function existingGroups({ allWindows = false } = {}) {
  * Puts tabs into named groups. Reuses an existing group with the same title in
  * the same window, otherwise creates a new one.
  * @param {Map<string, chrome.tabs.Tab[]>} assignments title -> tabs
+ * @param {{collapseNew?: boolean, release?: chrome.tabs.Tab[]}} opts `release`:
+ *   tabs to take out of their group once the others are placed
  */
 export async function applyGrouping(assignments, opts = {}) {
   const groups = await existingGroups({ allWindows: true });
@@ -265,7 +267,17 @@ export async function applyGrouping(assignments, opts = {}) {
     }
   }
 
-  return { grouped, created };
+  // Tabs that no group claimed leave the one they were in.
+  const release = (opts.release ?? []).map((tab) => tab.id);
+  if (release.length) {
+    try {
+      await chrome.tabs.ungroup(release);
+    } catch (err) {
+      console.warn('[tabsift] could not ungroup', err);
+    }
+  }
+
+  return { grouped, created, released: release.length };
 }
 
 /** Jumps to a tab and focuses its window. */

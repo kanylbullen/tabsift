@@ -306,10 +306,18 @@ function renderPlanView() {
   }
 
   if (mode === 'group') {
-    if (!groupPlan?.groups?.length) {
+    if (!groupPlan?.groups?.length && !groupPlan?.release?.length) {
       els.empty.hidden = false;
       els.empty.textContent = t('nothing_to_group');
       return;
+    }
+    if (groupPlan.release?.length) {
+      const note = document.createElement('div');
+      note.className = 'section';
+      const h = document.createElement('h2');
+      h.textContent = tn('group_release', groupPlan.release.length);
+      note.appendChild(h);
+      els.results.appendChild(note);
     }
     for (const g of groupPlan.groups) {
       const section = document.createElement('div');
@@ -580,6 +588,7 @@ async function confirmGroup() {
   const assignments = new Map((groupPlan?.groups ?? []).map((g) => [g.title, g.tabs]));
   const { grouped, created } = await applyGrouping(assignments, {
     collapseNew: settings.grouping.collapseNew,
+    release: groupPlan?.release,
   });
   await load();
   backToSearch();

@@ -2,11 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { normalizeUrl, isNewTabPage } from '../src/lib/urlkey.js';
 import { matchBest } from '../src/lib/fuzzy.js';
 import { categorize, RULES } from '../src/lib/rules.js';
-import { PROVIDERS } from '../src/lib/ai/index.js';
+import { PROVIDERS, buildPrompt, PROMPT_MAX } from '../src/lib/ai/index.js';
 import { MODELS } from '../src/lib/ai/anthropic.js';
 import { DEFAULTS, LEGACY_MODELS } from '../src/lib/settings.js';
 import { planDedupe, planStale, closableMatches, closeWithUndo, formatAge, colorFor } from '../src/lib/tabs.js';
 import { parsePattern, matchesPattern, planAutoClose, applyAutoClose, reopenAutoClosed } from '../src/lib/autoclose.js';
+import { planGrouping, minGroupSize } from '../src/lib/grouping.js';
 import { escapeXml, describe as omniDescribe, buildSuggestions } from '../src/lib/omnibox.js';
 
 // chrome.i18n stand-in with the same substitution rules as the browser:
@@ -234,6 +235,56 @@ await reopenAutoClosed(acLog.autoClosed[0]);
 eq('reopening drops the entry from the log', acLog.autoClosed.map((e) => e.url), []);
 globalThis.chrome = { i18n: fakeI18n('en') };
 eq('auto-close is off by default', [DEFAULTS.autoClose.enabled, DEFAULTS.autoClose.includeGrouped, DEFAULTS.autoClose.rules], [false, false, []]);
+
+// --- minimum group size
+const gTab = (id, host, extra = {}) => ({ id, windowId: 1, url: `https://${host}/`, title: host, groupId: -1, ...extra });
+const gPlan = async (tabs, minSize, groups = [], keepGroups = false) => {
+  globalThis.chrome = {
+    i18n: fakeI18n('en'),
+    windows: { WINDOW_ID_CURRENT: -2 },
+    tabs: { query: async () => tabs },
+    tabGroups: { query: async () => groups },
+  };
+  const plan = await planGrouping({
+    provider: 'none',
+    grouping: { allWindows: false, useRules: true, keepGroups, maxAiTabs: 80, minSize },
+  });
+  globalThis.chrome = { i18n: fakeI18n('en') };
+  return plan;
+};
+const gCode = [gTab(1, 'github.com'), gTab(2, 'gitlab.com'), gTab(3, 'stackoverflow.com')];
+const gOne = await gPlan([gCode[0]], 3);
+eq('a single tab is not grouped', [gOne.groups.length, gOne.ungrouped.length], [0, 1]);
+const gTwo = await gPlan(gCode.slice(0, 2), 3);
+eq('two tabs are not enough for a group', [gTwo.groups.length, gTwo.ungrouped.length], [0, 2]);
+const gThree = await gPlan(gCode, 3);
+eq('three tabs make a group', [gThree.groups.length, gThree.groups[0]?.tabs.length, gThree.ungrouped.length], [1, 3, 0]);
+const gTwoOk = await gPlan(gCode.slice(0, 2), 2);
+eq('the minimum can be lowered', gTwoOk.groups.length, 1);
+const gJoin = await gPlan(
+  [gCode[0], gTab(9, 'x.se', { groupId: 7 }), gTab(8, 'y.se', { groupId: 7 })],
+  3,
+  [{ id: 7, windowId: 1, title: gThree.groups[0]?.title }],
+  true,
+);
+eq('tabs joining an existing group count its members', [gJoin.groups.length, gJoin.ungrouped.length], [1, 0]);
+const gRe = await gPlan([gTab(1, 'github.com', { groupId: 7 }), gTab(2, 'gitlab.com', { groupId: 8 }), gTab(3, 'stackoverflow.com', { groupId: 9 })], 3);
+eq('regrouping takes tabs that are already grouped', [gRe.groups.length, gRe.groups[0]?.tabs.length], [1, 3]);
+const gKeep = await gPlan([gTab(1, 'github.com', { groupId: 7 }), gTab(2, 'gitlab.com', { groupId: 8 }), gTab(3, 'stackoverflow.com', { groupId: 9 })], 3, [], true);
+eq('keeping groups leaves grouped tabs alone', [gKeep.groups.length, gKeep.release.length], [0, 0]);
+const gLone = await gPlan([gTab(1, 'github.com', { groupId: 7 })], 3);
+eq('a lone grouped tab is released from its old group', [gLone.groups.length, gLone.release.map((x) => x.id)], [0, [1]]);
+eq('minimum size defaults to 3 and ignores junk', [minGroupSize({}), minGroupSize({ minSize: 'x' }), minGroupSize({ minSize: 0 }), minGroupSize({ minSize: 5 })], [3, 3, 3, 5]);
+eq('default minimum size is 3', DEFAULTS.grouping.minSize, 3);
+
+// --- the user's own AI prompt
+const bpTabs = [{ title: 'a', host: 'x.se' }];
+eq('no custom prompt adds nothing', buildPrompt(bpTabs, [], [], 'en').system.includes("user's own"), false);
+eq('custom prompt reaches the system prompt',
+  buildPrompt(bpTabs, [], [], 'en', { instructions: ' Keep Jira apart ' }).system.endsWith('how to group (follow them where they fit the task above): Keep Jira apart'), true);
+eq('custom prompt is capped', buildPrompt(bpTabs, [], [], 'en', { instructions: 'x'.repeat(5000) }).system.length < 5000 + 800 && !buildPrompt(bpTabs, [], [], 'en', { instructions: 'x'.repeat(5000) }).system.includes('x'.repeat(PROMPT_MAX + 1)), true);
+eq('group size is told to the AI', [buildPrompt(bpTabs, [], [], 'en', { minSize: 3 }).system.includes('at least 3'), buildPrompt(bpTabs, [], [], 'en', { minSize: 1 }).system.includes('at least')], [true, false]);
+eq('custom prompt is empty by default', DEFAULTS.grouping.prompt, '');
 
 // --- colors
 eq('color is deterministic', colorFor('Code'), colorFor('Code'));

@@ -199,6 +199,22 @@
       }
     }
   },
+  "group_release_one": {
+    "message": "$P1$ flik lämnar sin grupp",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "group_release_other": {
+    "message": "$P1$ flikar lämnar sina grupper",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "closed_none": {
     "message": "Inga flikar stängdes."
   },
@@ -549,8 +565,8 @@
   "opt_g_rules": {
     "message": "Använd de inbyggda domänreglerna först"
   },
-  "opt_g_ungrouped": {
-    "message": "Rör bara flikar som inte redan ligger i en grupp"
+  "opt_g_keep": {
+    "message": "Lämna flikar som redan ligger i en grupp i fred (annars gör Group om alla grupper)"
   },
   "opt_g_collapse": {
     "message": "Fäll ihop nya grupper"
@@ -560,6 +576,18 @@
   },
   "opt_g_max": {
     "message": "Max antal flikar per AI-anrop"
+  },
+  "opt_g_prompt": {
+    "message": "Egna instruktioner till AI:n"
+  },
+  "opt_g_prompt_ph": {
+    "message": "t.ex. Håll jobb och privat isär. Lägg alla Jira- och Confluence-flikar i en grupp som heter \"Jobb\". Gör aldrig en grupp för shopping."
+  },
+  "opt_g_prompt_hint": {
+    "message": "Läggs till i den inbyggda prompten. Påverkar bara de flikar som domänreglerna inte tog hand om."
+  },
+  "opt_g_min": {
+    "message": "Minsta grupp (färre flikar lämnas ogrupperade)"
   },
   "opt_keys_h": {
     "message": "Kortkommandon"

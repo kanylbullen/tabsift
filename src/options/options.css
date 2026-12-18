@@ -48,12 +48,14 @@ kbd {
 
 .field { display: block; margin-bottom: 10px; }
 .field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
-.field input, .field select {
+.field input, .field select, .field textarea {
   width: 100%; padding: 7px 9px;
   border: 1px solid var(--line); border-radius: 6px;
   background: var(--bg); color: var(--fg); font: inherit;
 }
-.field input:focus, .field select:focus {
+.field textarea { resize: vertical; min-height: 70px; line-height: 1.4; }
+.field small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.field input:focus, .field select:focus, .field textarea:focus {
   outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent;
 }
 

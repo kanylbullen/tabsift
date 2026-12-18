@@ -41,8 +41,10 @@ export const ASSIGNMENT_SCHEMA = {
   additionalProperties: false,
 };
 
-function systemPrompt(language) {
-  return [
+export const PROMPT_MAX = 1000;
+
+function systemPrompt(language, { instructions = '', minSize = 0 } = {}) {
+  const base = [
     'You sort browser tabs into groups by what the user is working on.',
     'Give every tab exactly one group. Use an existing group name when it fits,',
     'otherwise make up a new one: one or two words, nouns, written in the',
@@ -50,7 +52,15 @@ function systemPrompt(language) {
     'meaningful groups rather than one group per tab. Group by task and topic,',
     'not by domain: a GitHub tab and a Stack Overflow tab about the same bug',
     'belong together. Reply only with JSON matching the schema.',
-  ].join(' ');
+  ];
+  if (minSize > 1) {
+    base.push(`Every group must get at least ${minSize} tabs; fold smaller ones into a fitting group.`);
+  }
+  const extra = String(instructions ?? '').trim().slice(0, PROMPT_MAX);
+  if (extra) {
+    base.push(`The user's own instructions for how to group (follow them where they fit the task above): ${extra}`);
+  }
+  return base.join(' ');
 }
 
 /**
@@ -58,8 +68,9 @@ function systemPrompt(language) {
  * @param {string[]} existingGroups
  * @param {string[]} knownCategories
  * @param {string} language UI language code for new group names
+ * @param {{instructions?: string, minSize?: number}} [opts] the user's own grouping prompt and group size
  */
-export function buildPrompt(tabs, existingGroups, knownCategories, language = 'en') {
+export function buildPrompt(tabs, existingGroups, knownCategories, language = 'en', opts = {}) {
   const lines = tabs.map((tab, i) => `${i}. ${tab.title || '(untitled)'} — ${tab.host}`);
 
   const parts = [];
@@ -71,7 +82,7 @@ export function buildPrompt(tabs, existingGroups, knownCategories, language = 'e
   }
   parts.push('Tabs:', lines.join('\n'));
 
-  return { system: systemPrompt(language), user: parts.join('\n\n') };
+  return { system: systemPrompt(language, opts), user: parts.join('\n\n') };
 }
 
 /**
@@ -85,7 +96,10 @@ export async function classify(settings, tabs, existingGroups, knownCategories, 
     throw new Error(t('ai_not_configured', t(provider.labelKey)));
   }
 
-  const { system, user } = buildPrompt(tabs, existingGroups, knownCategories, language);
+  const { system, user } = buildPrompt(tabs, existingGroups, knownCategories, language, {
+    instructions: settings.grouping?.prompt,
+    minSize: settings.grouping?.minSize,
+  });
   const result = await provider.complete({
     system,
     user,
