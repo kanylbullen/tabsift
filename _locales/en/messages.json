@@ -561,6 +561,9 @@
   "opt_g_max": {
     "message": "Max tabs per AI request"
   },
+  "opt_g_min": {
+    "message": "Smallest group (fewer tabs stay ungrouped)"
+  },
   "opt_keys_h": {
     "message": "Keyboard shortcuts"
   },

@@ -129,7 +129,9 @@ alla flikar
   └── resten            → AI, max 80 flikar per anrop
 ```
 
-AI-grupper med bara en flik kastas — de är nästan alltid brus. Reglerna bor i
+Grupper med färre än tre flikar kastas — små grupper är brus, och deras flikar
+lämnas ogrupperade (gränsen är en inställning). Flikar som hamnar i en redan
+befintlig grupp räknas ihop med dess medlemmar. Reglerna bor i
 `src/lib/rules.js` och är en vanlig array; lägg till dina egna domäner där.
 Gruppnamnen kommer från språkkatalogen och följer webbläsarens språk. Byter du
 språk får grupperna nya namn: en grupp som skapats på svenska ("Kod")

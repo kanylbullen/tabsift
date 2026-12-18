@@ -561,6 +561,9 @@
   "opt_g_max": {
     "message": "Max antal flikar per AI-anrop"
   },
+  "opt_g_min": {
+    "message": "Minsta grupp (färre flikar lämnas ogrupperade)"
+  },
   "opt_keys_h": {
     "message": "Kortkommandon"
   },

@@ -7,6 +7,7 @@ import { MODELS } from '../src/lib/ai/anthropic.js';
 import { DEFAULTS, LEGACY_MODELS } from '../src/lib/settings.js';
 import { planDedupe, planStale, closableMatches, closeWithUndo, formatAge, colorFor } from '../src/lib/tabs.js';
 import { parsePattern, matchesPattern, planAutoClose, applyAutoClose, reopenAutoClosed } from '../src/lib/autoclose.js';
+import { planGrouping, minGroupSize } from '../src/lib/grouping.js';
 import { escapeXml, describe as omniDescribe, buildSuggestions } from '../src/lib/omnibox.js';
 
 // chrome.i18n stand-in with the same substitution rules as the browser:
@@ -234,6 +235,40 @@ await reopenAutoClosed(acLog.autoClosed[0]);
 eq('reopening drops the entry from the log', acLog.autoClosed.map((e) => e.url), []);
 globalThis.chrome = { i18n: fakeI18n('en') };
 eq('auto-close is off by default', [DEFAULTS.autoClose.enabled, DEFAULTS.autoClose.includeGrouped, DEFAULTS.autoClose.rules], [false, false, []]);
+
+// --- minimum group size
+const gTab = (id, host, extra = {}) => ({ id, windowId: 1, url: `https://${host}/`, title: host, groupId: -1, ...extra });
+const gPlan = async (tabs, minSize, groups = []) => {
+  globalThis.chrome = {
+    i18n: fakeI18n('en'),
+    windows: { WINDOW_ID_CURRENT: -2 },
+    tabs: { query: async () => tabs },
+    tabGroups: { query: async () => groups },
+  };
+  const plan = await planGrouping({
+    provider: 'none',
+    grouping: { allWindows: false, useRules: true, onlyUngrouped: true, maxAiTabs: 80, minSize },
+  });
+  globalThis.chrome = { i18n: fakeI18n('en') };
+  return plan;
+};
+const gCode = [gTab(1, 'github.com'), gTab(2, 'gitlab.com'), gTab(3, 'stackoverflow.com')];
+const gOne = await gPlan([gCode[0]], 3);
+eq('a single tab is not grouped', [gOne.groups.length, gOne.ungrouped.length], [0, 1]);
+const gTwo = await gPlan(gCode.slice(0, 2), 3);
+eq('two tabs are not enough for a group', [gTwo.groups.length, gTwo.ungrouped.length], [0, 2]);
+const gThree = await gPlan(gCode, 3);
+eq('three tabs make a group', [gThree.groups.length, gThree.groups[0]?.tabs.length, gThree.ungrouped.length], [1, 3, 0]);
+const gTwoOk = await gPlan(gCode.slice(0, 2), 2);
+eq('the minimum can be lowered', gTwoOk.groups.length, 1);
+const gJoin = await gPlan(
+  [gCode[0], gTab(9, 'x.se', { groupId: 7 }), gTab(8, 'y.se', { groupId: 7 })],
+  3,
+  [{ id: 7, windowId: 1, title: gThree.groups[0]?.title }],
+);
+eq('tabs joining an existing group count its members', [gJoin.groups.length, gJoin.ungrouped.length], [1, 0]);
+eq('minimum size defaults to 3 and ignores junk', [minGroupSize({}), minGroupSize({ minSize: 'x' }), minGroupSize({ minSize: 0 }), minGroupSize({ minSize: 5 })], [3, 3, 3, 5]);
+eq('default minimum size is 3', DEFAULTS.grouping.minSize, 3);
 
 // --- colors
 eq('color is deterministic', colorFor('Code'), colorFor('Code'));

@@ -134,7 +134,9 @@ all tabs
   └── the rest          → AI, at most 80 tabs per request
 ```
 
-AI groups with only one tab are dropped — they're almost always noise. The rules
+Groups with fewer than three tabs are dropped — small groups are noise, and
+their tabs stay ungrouped (the limit is a setting). Tabs joining a group that
+already exists count together with its members. The rules
 live in `src/lib/rules.js` as a plain array; add your own domains there. Group
 names come from the translation catalog, so they follow the browser language.
 Switching the browser language therefore gives new names: groups made in

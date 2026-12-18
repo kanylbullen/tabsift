@@ -53,6 +53,8 @@ export const DEFAULTS = {
     onlyUngrouped: true,
     // Never send more than this many tabs to an AI in one go.
     maxAiTabs: 80,
+    // Don't make groups smaller than this; their tabs stay ungrouped.
+    minSize: 3,
   },
 };
 

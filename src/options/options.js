@@ -57,6 +57,7 @@ function fillForm() {
   $('g-collapse').checked = settings.grouping.collapseNew;
   $('g-windows').checked = settings.grouping.allWindows;
   $('g-max').value = settings.grouping.maxAiTabs;
+  $('g-min').value = settings.grouping.minSize;
 
   $('ollama-origin-hint').textContent =
     `OLLAMA_ORIGINS='chrome-extension://${chrome.runtime.id}' ollama serve`;
@@ -102,6 +103,7 @@ function readForm() {
       collapseNew: $('g-collapse').checked,
       allWindows: $('g-windows').checked,
       maxAiTabs: Math.max(10, Math.min(300, Number($('g-max').value) || 80)),
+      minSize: Math.max(1, Math.min(20, Math.floor(Number($('g-min').value)) || 3)),
     },
   };
 }
